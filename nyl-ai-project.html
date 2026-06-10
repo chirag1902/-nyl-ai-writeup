@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Systems at New York Life — Project Write-up</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a1a;
+    --ink-light: #555;
+    --ink-faint: #999;
+    --paper: #f9f8f6;
+    --accent: #1a1a1a;
+    --rule: #e0ddd8;
+    --tag-bg: #efefed;
+    --rag-color: #2d5f8a;
+    --sql-color: #7a3b8c;
+    --infra-color: #2e7d5e;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    padding: 0 1.5rem;
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 4rem 0 6rem;
+  }
+
+  /* Header */
+  .header {
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-size: 1.85rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--ink-light);
+    margin-top: 1.2rem;
+  }
+
+  .meta-row span { display: flex; align-items: center; gap: 0.4rem; }
+
+  /* Outcome bar */
+  .outcomes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin-bottom: 3rem;
+  }
+
+  .outcome-cell {
+    background: var(--paper);
+    padding: 1.2rem 1rem;
+    text-align: center;
+  }
+
+  .outcome-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 500;
+    display: block;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+
+  .outcome-label {
+    font-size: 0.72rem;
+    color: var(--ink-light);
+    line-height: 1.3;
+  }
+
+  /* Sections */
+  .section {
+    margin-bottom: 2.8rem;
+  }
+
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  p {
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+
+  p:last-child { margin-bottom: 0; }
+
+  /* System blocks */
+  .system-block {
+    border-left: 3px solid var(--rule);
+    padding: 1.2rem 1.4rem;
+    margin: 1.5rem 0;
+    background: white;
+  }
+
+  .system-block.rag { border-left-color: var(--rag-color); }
+  .system-block.sql { border-left-color: var(--sql-color); }
+
+  .system-title {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .system-title .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .rag .dot { background: var(--rag-color); }
+  .sql .dot { background: var(--sql-color); }
+
+  .system-block p {
+    font-size: 0.88rem;
+    color: var(--ink-light);
+    margin-bottom: 0.5rem;
+  }
+
+  /* Stack tags */
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.8rem;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    background: var(--tag-bg);
+    color: var(--ink-light);
+    padding: 0.25rem 0.55rem;
+    border-radius: 2px;
+    letter-spacing: 0.03em;
+  }
+
+  /* Architecture diagram */
+  .arch {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--ink-light);
+    line-height: 2;
+    overflow-x: auto;
+  }
+
+  .arch .flow-title {
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.8rem;
+  }
+
+  .arch .node {
+    display: inline-block;
+    border: 1px solid var(--rule);
+    padding: 0.15rem 0.5rem;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .arch .arrow { color: var(--ink-faint); padding: 0 0.3rem; }
+
+  /* Challenge/result rows */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin: 1.2rem 0;
+  }
+
+  .col-cell {
+    background: var(--paper);
+    padding: 1rem 1.2rem;
+  }
+
+  .col-cell .col-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.5rem;
+  }
+
+  .col-cell p {
+    font-size: 0.85rem;
+    color: var(--ink-light);
+    margin: 0;
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.5rem;
+    margin-top: 3rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--ink-faint);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.4rem; }
+    .outcomes { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .meta-row { gap: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="eyebrow">Project Write-up &nbsp;/&nbsp; AI Engineering</div>
+    <h1>Building Two AI Systems That Changed How People Work at New York Life</h1>
+    <div class="meta-row">
+      <span>New York Life Insurance</span>
+      <span>May 2025 – Aug 2025</span>
+      <span>New York, NY</span>
+    </div>
+  </div>
+
+  <div class="outcomes">
+    <div class="outcome-cell">
+      <span class="outcome-num">65%</span>
+      <span class="outcome-label">faster document search for accounting teams</span>
+    </div>
+    <div class="outcome-cell">
+      <span class="outcome-num">3 hrs</span>
+      <span class="outcome-label">saved per report for executive analysts</span>
+    </div>
+    <div class="outcome-cell">
+      <span class="outcome-num">2</span>
+      <span class="outcome-label">production AI systems shipped in one internship</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Context</div>
+    <p>During my internship at New York Life I was embedded across two separate teams, each with a different bottleneck. One team was drowning in document search. The other was stuck waiting on the data team every time an executive needed a report. Neither problem was technically glamorous. Both were genuinely slowing people down every single day.</p>
+    <p>I built a different AI system for each. They shared no code and no infrastructure, but they shared the same underlying idea: the right AI layer, in the right place, removes the human from work they shouldn't have to do.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">System 1 — RAG Chatbot for Accounting Document Search</div>
+
+    <div class="two-col">
+      <div class="col-cell">
+        <div class="col-label">The problem</div>
+        <p>Accounting staff were spending significant time manually digging through internal documents to answer routine questions. There was no fast way to search across the knowledge base, so every lookup was either memory or manual scrolling.</p>
+      </div>
+      <div class="col-cell">
+        <div class="col-label">What I built</div>
+        <p>A RAG chatbot built from scratch in Python using LangChain. Documents were chunked, embedded, and stored in a vector index. Users could ask natural language questions and get answers with source citations pulled directly from the internal document corpus.</p>
+      </div>
+    </div>
+
+    <div class="system-block rag">
+      <div class="system-title"><span class="dot"></span> Data collection</div>
+      <p>The document corpus came from public reports published by KPMG, EY, PwC, and Deloitte. Rather than manually downloading hundreds of PDFs, I wrote a Playwright script to automate extraction across all four sources, handling pagination, dynamic page loads, and inconsistent site structures. This gave us a clean, repeatable pipeline for keeping the corpus up to date.</p>
+    </div>
+
+    <div class="system-block rag">
+      <div class="system-title"><span class="dot"></span> The problem we hit mid-build</div>
+      <p>Early answers from the chatbot were wrong in ways that were hard to debug at first. The retrieval was returning the right documents but the answers were still off. When I dug into it, the issue was upstream: Amazon Textract was misreading certain document layouts, particularly tables, multi-column sections, and scanned pages. Garbage in, garbage out. The vector database was faithfully storing and retrieving corrupted text.</p>
+      <p>The fix was to replace the Textract extraction step with a Markdown conversion pipeline. Every document was converted to clean Markdown before being chunked and embedded. Markdown preserved the structure that Textract was mangling: headers stayed headers, tables became readable rows, and section boundaries were explicit rather than inferred. Once the conversion was in place, answer quality jumped noticeably. The retrieval was surfacing the same chunks as before but now the model could actually read them.</p>
+    </div>
+
+    <div class="system-block rag">
+      <div class="system-title"><span class="dot"></span> How the full system worked</div>
+      <p>Documents were converted to Markdown, chunked with overlap to preserve context across boundaries, embedded, and stored in a vector index. At query time, the user's question was embedded, top-k relevant chunks were retrieved, and a prompt was constructed feeding those chunks to the LLM alongside the question. Answers included source references so users could verify.</p>
+      <p>Deployment ran through Jenkins CI/CD into a Kubernetes cluster, production-grade from day one.</p>
+      <div class="stack">
+        <span class="tag">Python</span>
+        <span class="tag">LangChain</span>
+        <span class="tag">RAG</span>
+        <span class="tag">Playwright</span>
+        <span class="tag">Markdown Conversion</span>
+        <span class="tag">Vector Embeddings</span>
+        <span class="tag">Amazon Textract</span>
+        <span class="tag">Jenkins CI/CD</span>
+        <span class="tag">Kubernetes</span>
+      </div>
+    </div>
+
+    <div class="arch">
+      <div class="flow-title">Ingestion pipeline</div>
+      <span class="node">Playwright scrape</span>
+      <span class="arrow">→</span>
+      <span class="node">Markdown conversion</span>
+      <span class="arrow">→</span>
+      <span class="node">Chunk + embed</span>
+      <span class="arrow">→</span>
+      <span class="node">Vector DB</span>
+    </div>
+
+    <div class="arch" style="margin-top: 0.5rem;">
+      <div class="flow-title">Query flow</div>
+      <span class="node">User question</span>
+      <span class="arrow">→</span>
+      <span class="node">Embed query</span>
+      <span class="arrow">→</span>
+      <span class="node">Vector retrieval</span>
+      <span class="arrow">→</span>
+      <span class="node">Prompt construction</span>
+      <span class="arrow">→</span>
+      <span class="node">LLM response + sources</span>
+    </div>
+
+    <p>The result was a 65% improvement in document search efficiency. What previously required opening multiple documents and scanning manually now returned a cited answer in seconds.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">System 2 — Data Analyst Agent with Text-to-SQL</div>
+
+    <div class="two-col">
+      <div class="col-cell">
+        <div class="col-label">The problem</div>
+        <p>Executives needed data reports regularly but every request went through the data team first. Each report took hours to turn around. The bottleneck wasn't the data team's capability, it was the routing: a human had to translate a business question into a SQL query every single time.</p>
+      </div>
+      <div class="col-cell">
+        <div class="col-label">What I built</div>
+        <p>A Data Analyst agent on AWS that let executives ask questions in plain English and get answers directly from the PostgreSQL database. No SQL knowledge required. No ticket to the data team. The agent translated the natural language question into a query, ran it, and returned the result.</p>
+      </div>
+    </div>
+
+    <div class="system-block sql">
+      <div class="system-title"><span class="dot"></span> How it worked</div>
+      <p>The agent was given the database schema as context. When a user submitted a question, the LLM generated a SQL query against the PostgreSQL database based on that schema and the question. The query was validated before execution to prevent malformed or destructive operations. Results were returned in plain language with the underlying query exposed for transparency.</p>
+      <p>The key engineering decision was schema injection: rather than fine-tuning a model on the database, I fed the table definitions and relationships into the prompt context at runtime. This made the system maintainable as the schema evolved without retraining anything.</p>
+    </div>
+
+    <div class="system-block sql">
+      <div class="system-title"><span class="dot"></span> The visualization layer</div>
+      <p>Plain text answers weren't enough for executives reviewing trends or comparing figures across time. So I extended the agent with a second step: after the SQL query ran and returned data, I passed the result columns and values back to the agent and had it write Python visualization code dynamically based on what the data actually looked like.</p>
+      <p>The agent inferred the right chart type from the shape of the data: a time-series column got a line chart, categorical breakdowns got bar charts, and so on. The Python code was executed server-side and the chart was returned alongside the plain language answer. Executives got a number and a visual in the same response, without specifying upfront what kind of chart they wanted.</p>
+      <div class="stack">
+        <span class="tag">Python</span>
+        <span class="tag">AWS</span>
+        <span class="tag">LLM Agent</span>
+        <span class="tag">Text-to-SQL</span>
+        <span class="tag">PostgreSQL</span>
+        <span class="tag">Schema Injection</span>
+        <span class="tag">Dynamic Code Generation</span>
+        <span class="tag">Data Visualization</span>
+      </div>
+    </div>
+
+    <div class="arch">
+      <div class="flow-title">Query flow</div>
+      <span class="node">Plain English question</span>
+      <span class="arrow">→</span>
+      <span class="node">Schema + prompt</span>
+      <span class="arrow">→</span>
+      <span class="node">SQL generation</span>
+      <span class="arrow">→</span>
+      <span class="node">PostgreSQL</span>
+      <span class="arrow">→</span>
+      <span class="node">Python viz code generation</span>
+      <span class="arrow">→</span>
+      <span class="node">Chart + plain language answer</span>
+    </div>
+
+    <p>Analysis time dropped by 3 hours per report. Executives could self-serve answers without waiting on the data team, and got charts generated automatically from their own data without specifying a format upfront.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">What I learned</div>
+    <p>The hardest part of both systems wasn't the AI. It was the integration layer: making sure the output fit naturally into how people already worked, handling edge cases gracefully, and building something that held up in production rather than just in a demo.</p>
+    <p>The RAG system taught me that document quality is the most underrated variable in the whole pipeline. We had wrong answers for days before I traced the problem back to Textract misreading document structure. Switching to Markdown conversion fixed it faster than any prompt engineering would have. The model was never the problem. The text it was reading was. Garbage in, garbage out is obvious in theory and surprisingly easy to miss in practice.</p>
+    <p>The text-to-SQL agent taught me that schema design is a prompt engineering problem as much as a database problem: how you describe your tables to the model determines whether it generates useful queries or plausible-sounding nonsense. The visualization layer added another lesson: when you let the agent decide the chart type based on the data shape rather than asking the user to specify it upfront, adoption goes up because there's one less decision the user has to make.</p>
+    <p>Both systems are still running.</p>
+  </div>
+
+  <div class="footer">
+    <span>New York Life Insurance &nbsp;/&nbsp; Data Science Intern</span>
+    <span>May 2025 – August 2025</span>
+  </div>
+
+</div>
+</body>
+</html>
